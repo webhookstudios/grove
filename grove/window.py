@@ -45,8 +45,13 @@ class GroveWindow(Adw.ApplicationWindow):
         menu = Gio.Menu()
         menu.append('Set up apps…', 'win.setup')
         menu.append('About Grove', 'win.about')
-        header.pack_end(Gtk.MenuButton(icon_name='open-menu-symbolic', tooltip_text='Main menu',
-                                       menu_model=menu, primary=True))
+        self.menu_button = Gtk.MenuButton(icon_name='open-menu-symbolic', tooltip_text='Main menu',
+                                          menu_model=menu, primary=True)
+        header.pack_end(self.menu_button)
+        app = kwargs.get('application')
+        if app is not None and getattr(app, 'theme_store', None) is not None:
+            from .sedge import picker
+            picker.add_to_menu(self.menu_button, app.theme_store)
         for name, callback in (('setup', self.show_setup), ('about', self._on_about)):
             action = Gio.SimpleAction.new(name, None)
             action.connect('activate', lambda *_, callback=callback: callback())

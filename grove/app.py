@@ -17,7 +17,12 @@ class GroveApplication(Adw.Application):
         Adw.Application.do_startup(self)
         import os
         from . import sedge
+        from .sedge import picker
         sedge.apply()
+        # The Sedge theme picker: theme, light or dark, and accent, kept in
+        # ~/.config/io.github.webhookstudios.Grove/theme.json.
+        self.theme_store = picker.FileStore(APP_ID)
+        self.theme = picker.ThemeManager(self.theme_store)
         css = Gtk.CssProvider()
         css.load_from_path(os.path.join(os.path.dirname(__file__), 'style.css'))
         Gtk.StyleContext.add_provider_for_display(
