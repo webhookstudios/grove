@@ -1,11 +1,12 @@
-# Grove 1.2.2
+# Grove 1.3.0
 
-A new app icon. Everything else works exactly as before.
+Grove now has a theme picker. Everything else works as before.
 
-- The app icon is redrawn in the new Sedge style: a teal tile with a light symbol, the same size as before in the dock and the app grid.
+- The main menu starts with a theme picker: twelve color themes, light, dark or system for the Sedge theme, and ten accent colors.
+- Your choice is saved, and every open Grove window follows it.
 
 Install:
 
 ```bash
-sudo apt install ./grove_1.2.2_all.deb
+sudo apt install ./grove_1.3.0_all.deb
 ```
