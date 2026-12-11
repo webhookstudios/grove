@@ -1,12 +1,12 @@
-# Grove 1.3.0
+# Grove 1.3.1
 
-Grove now has a theme picker. Everything else works as before.
+A new look for the icon. Everything else works exactly as before.
 
-- The main menu starts with a theme picker: twelve color themes, light, dark or system for the Sedge theme, and ten accent colors.
-- Your choice is saved, and every open Grove window follows it.
+- Grove's icon and the icons on every app's card have a warm gold touch, matching the newer apps in the family.
+- Covey's card shows its new icon.
 
 Install:
 
 ```bash
-sudo apt install ./grove_1.3.0_all.deb
+sudo apt install ./grove_1.3.1_all.deb
 ```
