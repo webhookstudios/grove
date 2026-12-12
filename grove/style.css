@@ -7,3 +7,25 @@
 .grove-badge.ok { background-color: alpha(@success_bg_color, 0.25); color: @success_color; }
 .grove-badge.logout { background-color: alpha(@warning_bg_color, 0.30); color: @warning_color; }
 .grove-notes { font-size: 13px; }
+
+/* Discover page */
+.grove-section { font-family: "Young Serif", Georgia, serif; font-size: 22px; }
+.grove-spot { border-radius: 18px; color: #f4f8f5;
+  background-image: radial-gradient(ellipse at 85% 110%, alpha(white, 0.18), transparent 60%),
+                    linear-gradient(135deg, @accent_bg_color, mix(@accent_bg_color, black, 0.35)); }
+.grove-spot-label { font-size: 12px; font-weight: 700; letter-spacing: 2px; color: alpha(white, 0.7); }
+.grove-spot-name { font-family: "Young Serif", Georgia, serif; font-size: 36px; color: white; }
+.grove-spot-pitch { font-size: 15px; color: alpha(white, 0.85); }
+.grove-spot-soon { font-weight: 700; color: white; padding: 6px 14px; border-radius: 99px; background-color: alpha(white, 0.16); }
+.grove-spot button { border-radius: 10px; padding: 6px 16px; font-weight: 700; }
+.grove-spot button.suggested-action { background-color: white; color: mix(@accent_bg_color, black, 0.2); }
+.grove-spot button, .grove-spot button.grove-spot-more { background-color: alpha(white, 0.16); color: white; }
+.grove-spot button.suggested-action { background-color: white; color: mix(@accent_bg_color, black, 0.2); }
+.grove-spot-pic { border-radius: 12px 12px 0 0; box-shadow: 0 20px 40px alpha(black, 0.35); }
+.grove-spot-dots { color: white; }
+.grove-big { padding: 0; }
+.grove-thumb { background-color: alpha(@accent_bg_color, 0.14); }
+.grove-thumb-pic { border-radius: 6px 6px 0 0; }
+.grove-small { padding: 8px 10px; }
+.grove-later { font-weight: 600; }
+.grove-big:hover, .grove-small:hover { background-color: alpha(currentColor, 0.04); }

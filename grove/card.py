@@ -45,9 +45,10 @@ class ActionButtons(Gtk.Box):
     """Install, Update, Open and Uninstall for one app. Used by the card and
     by the detail window."""
 
-    def __init__(self, entry, window, after=None, **kwargs):
+    def __init__(self, entry, window, after=None, removable=True, **kwargs):
         super().__init__(spacing=6, **kwargs)
         self.entry, self.window, self.after = entry, window, after
+        self.removable = removable  # False hides Uninstall, for the Discover cards
         self.main = Gtk.Button(valign=Gtk.Align.CENTER, hexpand=True)
         self.main.connect('clicked', self._on_main)
         self.remove_button = Gtk.Button(icon_name='user-trash-symbolic', valign=Gtk.Align.CENTER,
@@ -69,7 +70,7 @@ class ActionButtons(Gtk.Box):
             return
         self.main.set_sensitive(True)
         self.main.set_tooltip_text(None)
-        self.remove_button.set_visible(e.is_installed and e.info.package != 'grove')
+        self.remove_button.set_visible(self.removable and e.is_installed and e.info.package != 'grove')
         if not e.available and not e.is_installed:
             self.main.set_label('Not available')
             self.main.set_sensitive(False)

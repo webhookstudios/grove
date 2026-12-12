@@ -7,6 +7,7 @@ from gi.repository import Adw, Gio, GLib, GObject, Gtk
 from . import OWNER, __version__, ollama, packages, state
 from .card import AppCard
 from .details import DetailsDialog
+from .discover import DiscoverPage
 from .github import Client, GitHubError, download
 from .model import Entry
 from .setup import SetupDialog
@@ -30,7 +31,7 @@ class GroveWindow(Adw.ApplicationWindow):
         self.filters = Gtk.Box(css_classes=['linked'])
         first = None
         self.filter_buttons = {}
-        for key, label in (('all', 'All'), ('installed', 'Installed'), ('updates', 'Updates')):
+        for key, label in (('all', 'Discover'), ('installed', 'Installed'), ('updates', 'Updates')):
             button = Gtk.ToggleButton(label=label, group=first, active=key == 'all')
             first = first or button
             button.connect('toggled', self._on_filter, key)
@@ -65,7 +66,7 @@ class GroveWindow(Adw.ApplicationWindow):
         header.pack_end(self.search_button)
         view.add_top_bar(header)
         self.search = Gtk.SearchEntry(placeholder_text='Search apps', hexpand=True)
-        self.search.connect('search-changed', lambda *_: self.flow.invalidate_filter())
+        self.search.connect('search-changed', lambda *_: self._show_page())
         clamp = Adw.Clamp(maximum_size=480, child=self.search)
         self.searchbar = Gtk.SearchBar(child=clamp)
         self.searchbar.connect_entry(self.search)
@@ -107,6 +108,11 @@ class GroveWindow(Adw.ApplicationWindow):
         clamp.set_child(self.flow)
         scroll.set_child(clamp)
         self.stack.add_named(scroll, 'apps')
+
+        # Discover: the Spotlight, the apps for every computer, then the Linux apps.
+        # Installed, Updates and searching use the plain list above.
+        self.discover = DiscoverPage(self)
+        self.stack.add_named(self.discover, 'discover')
 
         self.nothing = Adw.StatusPage(icon_name='system-search-symbolic', title='Nothing here')
         self.stack.add_named(self.nothing, 'nothing')
@@ -154,8 +160,8 @@ class GroveWindow(Adw.ApplicationWindow):
         self._after_change()
         if self.client.stale:
             self.toasts.add_toast(Adw.Toast(title='You are offline, so this list may be out of date.'))
-        self.stack.set_visible_child_name('apps')
-        self.flow.invalidate_filter()
+        self.discover.update(self.entries)
+        self._show_page()
         self.flow.invalidate_sort()
         self.lookup_action('setup').set_enabled(bool(self.entries))
         if not self.setup_checked:
@@ -180,6 +186,18 @@ class GroveWindow(Adw.ApplicationWindow):
     def _on_filter(self, button, key):
         if button.get_active():
             self.mode = key
+            self._show_page()
+
+    def _discovering(self):
+        return self.mode == 'all' and not self.search.get_text().strip()
+
+    def _show_page(self):
+        if not self.entries:
+            return
+        if self._discovering():
+            self.stack.set_visible_child_name('discover')
+        else:
+            self.stack.set_visible_child_name('apps')
             self.flow.invalidate_filter()
 
     def _filter(self, child):
@@ -194,7 +212,7 @@ class GroveWindow(Adw.ApplicationWindow):
         return shown
 
     def _check_empty(self):
-        if self.stack.get_visible_child_name() not in ('apps', 'nothing'):
+        if self.stack.get_visible_child_name() not in ('apps', 'nothing') or self._discovering():
             return False
         any_shown = any(c.get_child_visible() for c in self.cards.values())
         if not any_shown:

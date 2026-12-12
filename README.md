@@ -8,6 +8,7 @@ One library for every [webhookstudios](https://github.com/webhookstudios) app on
 
 ## What it does
 
+- **Discover the apps.** A Spotlight banner turns through the newest apps, then big picture cards show the apps for work and school, for making things and for every day, with the Linux desktop apps after them. Apps still being made show as **Coming later** until they are out.
 - **Sets up a new computer in one go.** The first time Grove opens, it lists every app with a checkbox. Leave them all ticked or pick the ones you want, press **Install selected**, and Grove installs them together with one password prompt.
 - **Finds the apps by itself.** It reads webhookstudios' public repos on GitHub and lists every Linux app: each one whose latest release has a Debian package (`.deb`). A new app shows up the day it is released, with no update to Grove. Repos for other systems are left out.
 - **Checks for updates every time it opens**, and shows a banner with an **Update all** button.
@@ -25,10 +26,10 @@ One library for every [webhookstudios](https://github.com/webhookstudios) app on
 
 ### With the deb package (recommended)
 
-Download `grove_1.3.1_all.deb` from the [latest release](https://github.com/webhookstudios/grove/releases/latest), then install it:
+Download `grove_1.4.0_all.deb` from the [latest release](https://github.com/webhookstudios/grove/releases/latest), then install it:
 
 ```bash
-sudo apt install ./grove_1.3.1_all.deb
+sudo apt install ./grove_1.4.0_all.deb
 ```
 
 Open **Grove** from the apps menu. After that, Grove can update itself like any other app in the list.
@@ -58,11 +59,11 @@ git clone https://github.com/webhookstudios/grove.git
 | Update one app | Click **Update** on its card |
 | Update everything | Click **Update all** in the banner |
 | Open an app | Click **Open** (for a shell extension it opens its settings) |
-| Remove an app | Click the trash icon, then confirm |
-| See details and screenshots | Click an app's icon or name |
+| Remove an app | On the **Installed** tab or in its details, click the trash icon, then confirm |
+| See details and screenshots | Click an app's picture, icon or name |
 | Check again | Click the refresh button at the top left |
 
-The **Installed** and **Updates** tabs filter the list. To search names and descriptions, click the search button at the top right, press <kbd>Ctrl</kbd>+<kbd>F</kbd>, or just start typing.
+**Discover** shows everything. The **Installed** and **Updates** tabs list just those apps. To search names and descriptions, click the search button at the top right, press <kbd>Ctrl</kbd>+<kbd>F</kbd>, or just start typing.
 
 Shell extensions, such as Sprig and Sheaf, only turn on after you log out and back in. Grove sets new ones to turn on, and after a setup it offers one **Log out** for all of them.
 
