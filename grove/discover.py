@@ -63,24 +63,110 @@ def _clickable(widget, callback):
     widget.set_cursor(Gdk.Cursor.new_from_name('pointer'))
 
 
+def _arrow(icon, tip):
+    return Gtk.Button(icon_name=icon, tooltip_text=tip, valign=Gtk.Align.CENTER, css_classes=['grove-arrow'])
+
+
 class Spotlight(Gtk.Overlay):
+    """Turns to the next app every few seconds. Clicking anything in it (a
+    segment of the bar, an arrow, a button) or swiping stops the turning, so the
+    chosen app stays put until the person picks another or closes Grove."""
+
     def __init__(self, window, slides):
         super().__init__(css_classes=['grove-spot'], height_request=250)
+        self.window = window
+        self._gone = False
         self.set_overflow(Gtk.Overflow.HIDDEN)
         self.carousel = Adw.Carousel(allow_scroll_wheel=False, hexpand=True, spacing=0)
         self.set_child(self.carousel)
         for item, entry in slides:
             self.carousel.append(self._slide(window, item, entry))
-        dots = Adw.CarouselIndicatorLines(carousel=self.carousel, halign=Gtk.Align.START, valign=Gtk.Align.END,
-                                          margin_start=30, margin_bottom=12, css_classes=['grove-spot-dots'])
-        self.add_overlay(dots)
+        n = self.carousel.get_n_pages()
+
+        # The bar: ‹, one segment per app (click one to jump to it), ›.
+        self.bar = Gtk.Box(spacing=4, halign=Gtk.Align.START, valign=Gtk.Align.END, margin_start=24,
+                           margin_bottom=8, css_classes=['grove-spot-bar'], visible=n > 1)
+        prev = _arrow('go-previous-symbolic', 'Previous app')
+        prev.connect('clicked', lambda *_: self.go(self.index() - 1))
+        self.bar.append(prev)
+        self.segments = []
+        for k, (item, _entry) in enumerate(slides):
+            seg = Gtk.Button(tooltip_text=item.name, css_classes=['grove-seg'], child=Gtk.Box(valign=Gtk.Align.CENTER, css_classes=['grove-seg-line']))
+            seg.update_property([Gtk.AccessibleProperty.LABEL], [f'Show {item.name}'])
+            seg.connect('clicked', lambda _b, k=k: self.go(k))
+            self.bar.append(seg)
+            self.segments.append(seg)
+        nxt = _arrow('go-next-symbolic', 'Next app')
+        nxt.connect('clicked', lambda *_: self.go(self.index() + 1))
+        self.bar.append(nxt)
+        self.add_overlay(self.bar)
+        self.carousel.connect('page-changed', lambda *_: self._mark())
+        self._mark()
+
+        # Any click or swipe inside pins the current app.
+        press = Gtk.GestureClick(propagation_phase=Gtk.PropagationPhase.CAPTURE)
+        press.connect('pressed', lambda *_: self.pin())
+        self.add_controller(press)
+        swipe = Gtk.GestureDrag(propagation_phase=Gtk.PropagationPhase.CAPTURE)
+        swipe.connect('drag-update', lambda _g, dx, _dy: self.pin() if abs(dx) > 8 else None)
+        self.add_controller(swipe)
+
         self._hovered = False
         motion = Gtk.EventControllerMotion()
         motion.connect('enter', lambda *_: setattr(self, '_hovered', True))
         motion.connect('leave', lambda *_: setattr(self, '_hovered', False))
         self.add_controller(motion)
-        self._timer = GLib.timeout_add_seconds(ROTATE_SECONDS, self._next)
+        self._timer = 0
+        if getattr(window, 'spotlight_pinned', None) is not None:
+            # Grove refreshed its list: stay on the app that was picked, once the
+            # banner has a size (the carousel can't move before that).
+            # Grove refreshed its list: go back to the app that was picked. The
+            # carousel only moves once it has its size, so keep trying briefly.
+            pinned = window.spotlight_pinned
+            self._follow = True
+            tries = [0]
+
+            def restore():
+                if self._gone:
+                    return False
+                self.go(pinned, animate=False)
+                tries[0] += 1
+                if round(self.carousel.get_position()) != pinned % max(1, n) and tries[0] < 40:
+                    return True
+                self.carousel.connect('page-changed', self._remember)
+                return False
+            GLib.timeout_add(50, restore)
+        else:
+            self._timer = GLib.timeout_add_seconds(ROTATE_SECONDS, self._next)
         self.connect('unrealize', lambda *_: self.stop())
+
+    def index(self):
+        return round(self.carousel.get_position())
+
+    def go(self, k, animate=True):
+        n = self.carousel.get_n_pages()
+        if n:
+            self.carousel.scroll_to(self.carousel.get_nth_page(k % n), animate)
+
+    def pin(self):
+        self.stop()
+        self.window.spotlight_pinned = self.index()
+        if not getattr(self, '_follow', False):
+            self._follow = True
+            self.carousel.connect('page-changed', self._remember)
+
+    def _mark(self):
+        k = self.index()
+        for i, seg in enumerate(self.segments):
+            (seg.add_css_class if i == k else seg.remove_css_class)('on')
+
+    def _remember(self, _carousel, k):
+        if not self._gone:  # a banner being replaced must not overwrite the pick
+            self.window.spotlight_pinned = k
+
+    def retire(self):
+        self._gone = True
+        self.stop()
 
     def stop(self):
         if self._timer:
@@ -88,10 +174,8 @@ class Spotlight(Gtk.Overlay):
             self._timer = 0
 
     def _next(self):
-        n = self.carousel.get_n_pages()
-        if n > 1 and not self._hovered and self.get_mapped():
-            k = (round(self.carousel.get_position()) + 1) % n
-            self.carousel.scroll_to(self.carousel.get_nth_page(k), True)
+        if self.carousel.get_n_pages() > 1 and not self._hovered and self.get_mapped():
+            self.go(self.index() + 1)
         return True
 
     @staticmethod
@@ -212,7 +296,7 @@ class DiscoverPage(Gtk.ScrolledWindow):
     def update(self, entries):
         """Builds the page from what GitHub lists now."""
         if self.spotlight:
-            self.spotlight.stop()
+            self.spotlight.retire()
         child = self.body.get_first_child()
         while child:
             nxt = child.get_next_sibling()

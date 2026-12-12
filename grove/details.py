@@ -37,9 +37,20 @@ class DetailsDialog(Adw.Dialog):
 
         page.append(ActionButtons(entry, window, after=self.close, halign=Gtk.Align.FILL))
 
-        self.shots = Adw.Carousel(allow_scroll_wheel=False, visible=False, height_request=300, spacing=12)
+        self.shots = Adw.Carousel(allow_scroll_wheel=False, height_request=300, spacing=12)
         self.dots = Adw.CarouselIndicatorDots(carousel=self.shots, visible=False)
-        page.append(self.shots)
+        # Arrows over the pictures, see-through until pointed at.
+        self.gallery = Gtk.Overlay(child=self.shots, visible=False)
+        self.arrows = []
+        for icon, tip, align, step in (('go-previous-symbolic', 'Previous picture', Gtk.Align.START, -1),
+                                       ('go-next-symbolic', 'Next picture', Gtk.Align.END, 1)):
+            arrow = Gtk.Button(icon_name=icon, tooltip_text=tip, halign=align, valign=Gtk.Align.CENTER,
+                               margin_start=6, margin_end=6, visible=False,
+                               css_classes=['grove-arrow', 'grove-arrow-big'])
+            arrow.connect('clicked', lambda *_, step=step: self._step(step))
+            self.gallery.add_overlay(arrow)
+            self.arrows.append(arrow)
+        page.append(self.gallery)
         page.append(self.dots)
 
         group = Adw.PreferencesGroup(title='Details')
@@ -58,8 +69,8 @@ class DetailsDialog(Adw.Dialog):
 
         if info.notes:
             notes = Adw.PreferencesGroup(title='What is new')
-            notes.add(Gtk.Label(label=info.notes, wrap=True, xalign=0, selectable=True,
-                                css_classes=['grove-notes']))
+            notes.add(Gtk.Label(label=notes_markup(info.notes), use_markup=True, wrap=True, xalign=0,
+                                selectable=True, css_classes=['grove-notes']))
             page.append(notes)
 
         link = Gtk.LinkButton(uri=info.html_url, label='View on GitHub', halign=Gtk.Align.START)
@@ -83,7 +94,33 @@ class DetailsDialog(Adw.Dialog):
             picture.set_can_shrink(True)
             picture.set_content_fit(Gtk.ContentFit.CONTAIN)
             self.shots.append(picture)
-        self.shots.set_visible(True)
+        self.gallery.set_visible(True)
         self.dots.set_visible(len(paths) > 1)
+        for arrow in self.arrows:
+            arrow.set_visible(len(paths) > 1)
         self.shots.set_allow_scroll_wheel(len(paths) > 1)
         return False
+
+    def _step(self, step):
+        n = self.shots.get_n_pages()
+        if n:
+            k = (round(self.shots.get_position()) + step) % n
+            self.shots.scroll_to(self.shots.get_nth_page(k), True)
+
+
+def notes_markup(text):
+    """Release notes are written in Markdown; show **bold**, `names` and
+    headings as formatting instead of as symbols."""
+    import re
+    lines = []
+    for line in text.splitlines():
+        line = GLib.markup_escape_text(line)
+        heading = re.match(r'#+\s*(.*)', line)
+        if heading:
+            line = f'<b>{heading.group(1)}</b>'
+        line = re.sub(r'^(\s*)[-*] ', '\\1•  ', line)
+        line = re.sub(r'\*\*(.+?)\*\*', r'<b>\1</b>', line)
+        line = re.sub(r'`([^`]+)`', r'<tt>\1</tt>', line)
+        lines.append(line)
+    return '\n'.join(lines).strip()
+

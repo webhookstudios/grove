@@ -26,10 +26,10 @@ One library for every [webhookstudios](https://github.com/webhookstudios) app on
 
 ### With the deb package (recommended)
 
-Download `grove_1.4.0_all.deb` from the [latest release](https://github.com/webhookstudios/grove/releases/latest), then install it:
+Download `grove_1.4.1_all.deb` from the [latest release](https://github.com/webhookstudios/grove/releases/latest), then install it:
 
 ```bash
-sudo apt install ./grove_1.4.0_all.deb
+sudo apt install ./grove_1.4.1_all.deb
 ```
 
 Open **Grove** from the apps menu. After that, Grove can update itself like any other app in the list.

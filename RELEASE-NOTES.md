@@ -1,3 +1,17 @@
+# Grove 1.4.1
+
+- **Pick a Spotlight app yourself:** click a segment of the bar under the Spotlight, or the arrows at either end of it. Once you click anything in the Spotlight it stops turning and stays on your pick until you choose another or close Grove.
+- **Arrows on app pictures:** the pictures in each app's details have see-through arrows on both sides for moving between them.
+- **Release notes read properly:** bold words, file names and headings show as formatting instead of symbols.
+- **No updates at this time:** the Updates tab now says so when everything is up to date, instead of showing an empty page. The Installed tab says so too when nothing is installed.
+- The tops of some letters were cut off on displays with fractional scaling. They aren't any more.
+
+Install:
+
+```bash
+sudo apt install ./grove_1.4.1_all.deb
+```
+
 # Grove 1.4.0
 
 A new Discover page, so the apps for every computer are easy to find.

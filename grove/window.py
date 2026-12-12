@@ -20,6 +20,7 @@ class GroveWindow(Adw.ApplicationWindow):
         self.entries = []
         self.cards = {}
         self.mode = 'all'
+        self.spotlight_pinned = None  # the Spotlight app someone picked; kept until Grove closes
         self.setup_checked = False
 
         self.toasts = Adw.ToastOverlay()
@@ -180,6 +181,7 @@ class GroveWindow(Adw.ApplicationWindow):
         label = 'Updates' if not updates else f'Updates ({len(updates)})'
         self.filter_buttons['updates'].set_label(label)
         self.flow.invalidate_filter()
+        self._check_empty()
 
     # ---- filtering -------------------------------------------------------
 
@@ -199,26 +201,39 @@ class GroveWindow(Adw.ApplicationWindow):
         else:
             self.stack.set_visible_child_name('apps')
             self.flow.invalidate_filter()
+            self._check_empty()
 
     def _filter(self, child):
-        e = child.entry
+        return self._matches(child.entry)
+
+    def _matches(self, e):
         if self.mode == 'installed' and not e.is_installed:
             return False
         if self.mode == 'updates' and not e.has_update:
             return False
         q = self.search.get_text().strip().lower()
-        shown = not q or q in e.title.lower() or q in e.info.description.lower()
-        GLib.idle_add(self._check_empty)
-        return shown
+        return not q or q in e.title.lower() or q in e.info.description.lower()
 
     def _check_empty(self):
-        if self.stack.get_visible_child_name() not in ('apps', 'nothing') or self._discovering():
+        """Shows a message instead of an empty list."""
+        if not self.entries or self._discovering() or self.stack.get_visible_child_name() not in ('apps', 'nothing'):
             return False
-        any_shown = any(c.get_child_visible() for c in self.cards.values())
-        if not any_shown:
-            self.nothing.set_description({'installed': 'None of these apps are installed yet.',
-                                          'updates': 'Everything is up to date.'}.get(self.mode, 'No app matches your search.'))
-        self.stack.set_visible_child_name('apps' if any_shown else 'nothing')
+        if any(self._matches(e) for e in self.entries):
+            self.stack.set_visible_child_name('apps')
+            return False
+        if self.search.get_text().strip():
+            self.nothing.set_icon_name('system-search-symbolic')
+            self.nothing.set_title('Nothing found')
+            self.nothing.set_description('No app matches your search.')
+        elif self.mode == 'updates':
+            self.nothing.set_icon_name('object-select-symbolic')
+            self.nothing.set_title('No updates at this time')
+            self.nothing.set_description('Every app you have is up to date. Grove checks again each time it opens.')
+        else:
+            self.nothing.set_icon_name('folder-download-symbolic')
+            self.nothing.set_title('Nothing installed yet')
+            self.nothing.set_description('Apps you install from Discover show up here.')
+        self.stack.set_visible_child_name('nothing')
         return False
 
     def _sort(self, a, b):
