@@ -1,3 +1,14 @@
+# Grove 1.4.3
+
+- The Discover page now follows a shared list on the webhookstudios website. New apps and apps that stop being "Coming later" show up in the right group without a new version of Grove.
+- Grove keeps the last list it saw, for when you're offline, and has its own copy built in.
+
+Install:
+
+```bash
+sudo apt install ./grove_1.4.3_all.deb
+```
+
 # Grove 1.4.2
 
 - The arrows on an app's pictures stay out of the way: each one only appears while your pointer is near its side of the picture.
