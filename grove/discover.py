@@ -63,17 +63,13 @@ def _clickable(widget, callback):
     widget.set_cursor(Gdk.Cursor.new_from_name('pointer'))
 
 
-def _arrow(icon, tip):
-    return Gtk.Button(icon_name=icon, tooltip_text=tip, valign=Gtk.Align.CENTER, css_classes=['grove-arrow'])
-
-
 class Spotlight(Gtk.Overlay):
     """Turns to the next app every few seconds. Clicking anything in it (a
     segment of the bar, an arrow, a button) or swiping stops the turning, so the
     chosen app stays put until the person picks another or closes Grove."""
 
     def __init__(self, window, slides):
-        super().__init__(css_classes=['grove-spot'], height_request=250)
+        super().__init__(css_classes=['grove-spot'], height_request=270)
         self.window = window
         self._gone = False
         self.set_overflow(Gtk.Overflow.HIDDEN)
@@ -83,22 +79,17 @@ class Spotlight(Gtk.Overlay):
             self.carousel.append(self._slide(window, item, entry))
         n = self.carousel.get_n_pages()
 
-        # The bar: ‹, one segment per app (click one to jump to it), ›.
-        self.bar = Gtk.Box(spacing=4, halign=Gtk.Align.START, valign=Gtk.Align.END, margin_start=24,
-                           margin_bottom=8, css_classes=['grove-spot-bar'], visible=n > 1)
-        prev = _arrow('go-previous-symbolic', 'Previous app')
-        prev.connect('clicked', lambda *_: self.go(self.index() - 1))
-        self.bar.append(prev)
+        # The bar: one segment per app; click one to jump to it.
+        self.bar = Gtk.Box(spacing=4, halign=Gtk.Align.START, valign=Gtk.Align.END, margin_start=28,
+                           margin_bottom=10, css_classes=['grove-spot-bar'], visible=n > 1)
         self.segments = []
         for k, (item, _entry) in enumerate(slides):
-            seg = Gtk.Button(tooltip_text=item.name, css_classes=['grove-seg'], child=Gtk.Box(valign=Gtk.Align.CENTER, css_classes=['grove-seg-line']))
+            seg = Gtk.Button(tooltip_text=item.name, css_classes=['grove-seg'],
+                             child=Gtk.Box(valign=Gtk.Align.CENTER, css_classes=['grove-seg-line']))
             seg.update_property([Gtk.AccessibleProperty.LABEL], [f'Show {item.name}'])
             seg.connect('clicked', lambda _b, k=k: self.go(k))
             self.bar.append(seg)
             self.segments.append(seg)
-        nxt = _arrow('go-next-symbolic', 'Next app')
-        nxt.connect('clicked', lambda *_: self.go(self.index() + 1))
-        self.bar.append(nxt)
         self.add_overlay(self.bar)
         self.carousel.connect('page-changed', lambda *_: self._mark())
         self._mark()
@@ -182,7 +173,7 @@ class Spotlight(Gtk.Overlay):
     def _slide(window, item, entry):
         page = Gtk.Box(hexpand=True)
         text = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10, hexpand=True,
-                       margin_top=26, margin_bottom=26, margin_start=30, margin_end=12)
+                       margin_top=26, margin_bottom=50, margin_start=30, margin_end=12)
         text.append(Gtk.Label(label='COMING LATER' if entry is None else 'SPOTLIGHT', xalign=0,
                               css_classes=['grove-spot-label']))
         who = Gtk.Box(spacing=14)

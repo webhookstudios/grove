@@ -50,6 +50,11 @@ class DetailsDialog(Adw.Dialog):
             arrow.connect('clicked', lambda *_, step=step: self._step(step))
             self.gallery.add_overlay(arrow)
             self.arrows.append(arrow)
+        # They fade in only while the pointer is near their side of the picture.
+        motion = Gtk.EventControllerMotion()
+        motion.connect('motion', self._near)
+        motion.connect('leave', lambda *_: self._near(None, -1, 0))
+        self.gallery.add_controller(motion)
         page.append(self.gallery)
         page.append(self.dots)
 
@@ -100,6 +105,12 @@ class DetailsDialog(Adw.Dialog):
             arrow.set_visible(len(paths) > 1)
         self.shots.set_allow_scroll_wheel(len(paths) > 1)
         return False
+
+    def _near(self, _controller, x, _y):
+        width = self.gallery.get_width() or 1
+        edge = min(110, width * 0.25)
+        for arrow, near in zip(self.arrows, (0 <= x < edge, x > width - edge)):
+            (arrow.add_css_class if near else arrow.remove_css_class)('near')
 
     def _step(self, step):
         n = self.shots.get_n_pages()

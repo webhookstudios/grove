@@ -37,7 +37,9 @@ button.grove-seg.on .grove-seg-line { min-width: 44px; background-color: white; 
 button.grove-arrow { min-width: 26px; min-height: 26px; padding: 0; border-radius: 99px; box-shadow: none;
   background-color: alpha(black, 0.28); color: white; opacity: 0.7; transition: opacity 150ms; }
 button.grove-arrow:hover { opacity: 1; background-color: alpha(black, 0.45); }
-button.grove-arrow-big { min-width: 38px; min-height: 38px; }
+button.grove-arrow-big { min-width: 38px; min-height: 38px; opacity: 0; }
+button.grove-arrow-big.near, button.grove-arrow-big:focus-visible { opacity: 0.75; }
+button.grove-arrow-big.near:hover { opacity: 1; }
 
 /* Letters with tall tops (capitals in Public Sans and Young Serif) were cut off
    at some display scales; give the small and display labels a little headroom. */

@@ -1,3 +1,14 @@
+# Grove 1.4.2
+
+- The arrows on an app's pictures stay out of the way: each one only appears while your pointer is near its side of the picture.
+- The Spotlight bar has more room under the buttons, and no arrows: click a segment to pick an app.
+
+Install:
+
+```bash
+sudo apt install ./grove_1.4.2_all.deb
+```
+
 # Grove 1.4.1
 
 - **Pick a Spotlight app yourself:** click a segment of the bar under the Spotlight, or the arrows at either end of it. Once you click anything in the Spotlight it stops turning and stays on your pick until you choose another or close Grove.
