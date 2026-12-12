@@ -18,7 +18,7 @@ install -d "$SHARE/grove" "$STAGE/DEBIAN" "$STAGE/usr/bin" \
     "$STAGE/usr/share/icons/hicolor/scalable/apps" \
     "$STAGE/usr/share/doc/grove"
 
-install -m 644 "$ROOT"/grove/*.py "$ROOT/grove/style.css" "$SHARE/grove/"
+install -m 644 "$ROOT"/grove/*.py "$ROOT/grove/style.css" "$ROOT/grove/shelf.json" "$SHARE/grove/"
 cp -r "$ROOT/grove/sedge" "$SHARE/grove/"
 find "$SHARE/grove/sedge" -type f -exec chmod 644 {} +
 install -m 755 "$ROOT/bin/grove" "$STAGE/usr/bin/grove"

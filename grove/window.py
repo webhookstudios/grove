@@ -4,7 +4,7 @@ import tempfile
 
 from gi.repository import Adw, Gio, GLib, GObject, Gtk
 
-from . import OWNER, __version__, ollama, packages, state
+from . import OWNER, __version__, ollama, packages, shelf, state
 from .card import AppCard
 from .details import DetailsDialog
 from .discover import DiscoverPage
@@ -128,6 +128,7 @@ class GroveWindow(Adw.ApplicationWindow):
             self.stack.set_visible_child_name('loading')
 
         def work():
+            shelf.refresh()  # the shared Discover list from the website
             infos = self.client.catalog()
             installed = packages.installed_versions([i.package for i in infos] + ['grove'])
             return infos, installed

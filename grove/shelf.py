@@ -1,13 +1,29 @@
-"""How the Discover page arranges the apps for every computer.
+"""How the Discover page arranges the apps for every computer: groups, kinds,
+pitches, the apps still being made ("Coming later") and the Spotlight order.
+
+The list lives on the website (grove/shelf.json), shared with Grove for Windows
+and Mac, so a new app or a change of group reaches every Grove without a new
+release. Grove fetches it each time it loads the library, keeps the last copy
+for when it's offline, and falls back to the copy it ships with.
 
 GitHub still decides what can be installed: an app on a shelf shows up once its
-repo has a release with a .deb. Apps marked `later` are not out yet and show as
-"Coming later" until they are. Anything GitHub lists that is not on a shelf goes
-to "For your Linux desktop"."""
+repo has a release with a .deb. Anything GitHub lists that is not on a shelf
+goes to "For your Linux desktop". The file's "more" list is only for Windows
+and Mac, so it is ignored here."""
+import json
 import os
+import urllib.request
 from dataclasses import dataclass
 
-SHOTS = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'sedge', 'shots')
+from . import __version__
+from .github import CACHE_DIR, fetch_cached
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+SHOTS = os.path.join(HERE, 'sedge', 'shots')
+BUNDLED = os.path.join(HERE, 'shelf.json')
+SITE = 'https://webhookstudioapps.netlify.app'
+URL = os.environ.get('GROVE_SHELF_URL') or f'{SITE}/grove/shelf.json'  # the env var is for testing
+SAVED = os.path.join(CACHE_DIR, 'shelf.json')
 
 
 @dataclass(frozen=True)
@@ -20,37 +36,57 @@ class Shelf:
 
     @property
     def picture(self):
-        path = os.path.join(SHOTS, f'{self.repo}.jpg')
-        return path if os.path.exists(path) else None
+        """The card picture: the one Grove ships with, else one fetched from the website."""
+        for path in (os.path.join(SHOTS, f'{self.repo}.jpg'), os.path.join(CACHE_DIR, 'images', f'shelf-{self.repo}.jpg')):
+            if os.path.exists(path):
+                return path
+        return None
 
 
-GROUPS = (
-    ('For work and school', (
-        Shelf('quill', 'Quill', 'Documents', 'Write anything, from a letter to a book. Templates, drag-in blocks and the files you already have.'),
-        Shelf('plot', 'Plot', 'Spreadsheets', 'Budgets, gradebooks and invoices, with formulas that explain themselves and charts that keep up.'),
-        Shelf('dais', 'Dais', 'Slides', 'Slides for talks, lessons and pitches. Ten designs, charts from your numbers, and a recording of your talk.'),
-        Shelf('folio', 'Folio', 'PDFs', 'Read, mark up, fill in and sign PDFs, all on this computer without uploading anything.'),
-        Shelf('leaf', 'Leaf', 'Notes', 'Sticky notes that live on your desktop, in seven colors.'),
-    )),
-    ('For making things', (
-        Shelf('current', 'Current', 'Video', 'Make a video from a ready-made template, with titles, transitions, effects and music.'),
-        Shelf('fathom', 'Fathom', 'Pro video', 'Professional video editing, frame by frame, with color grading and a full audio mix.', later=True),
-        Shelf('glint', 'Glint', 'Photos', 'Sort, fix and finish your photos. Your originals are never changed.', later=True),
-        Shelf('bramble', 'Bramble', 'Design', 'Posters, posts and pictures, from a blank page or a template.', later=True),
-        Shelf('thrum', 'Thrum', 'Audio', 'Record, clean up and edit sound, with effects you hear as you change them.'),
-        Shelf('rustle', 'Rustle', 'Music making', 'Make music with loops, beats and instruments.', later=True),
-    )),
-    ('For every day', (
-        Shelf('fireside', 'Fireside', 'Media player', 'Videos, music, streams and free live TV, with folders shown as thumbnails.'),
-        Shelf('finch', 'Finch', 'Podcasts', 'Podcasts and internet radio, with offline downloads and an Up Next list.'),
-        Shelf('cocoon', 'Cocoon', 'File converter', 'Convert videos, music, pictures, documents and PDFs, all at once and all on this computer.'),
-        Shelf('fleece', 'Fleece', 'Local AI', 'Chat with AI models that run on your own computer, or write code with an assistant.'),
-    )),
-)
+class Data:
+    def __init__(self, raw):
+        self.groups = [(g['title'], tuple(_shelf(a) for a in g['apps'])) for g in raw['groups']]
+        self.all = {s.repo: s for _, shelves in self.groups for s in shelves}
+        self.spotlight = tuple(r for r in raw.get('spotlight', ()) if r in self.all)
+        self.spotlight_later = tuple(r for r in raw.get('spotlight_later', ()) if r in self.all)
 
-ALL = {s.repo: s for _, shelves in GROUPS for s in shelves}
 
-# The order the Spotlight banner goes through. Apps that are not out yet are
-# skipped until they are, except the ones listed in SPOTLIGHT_LATER.
-SPOTLIGHT = ('quill', 'plot', 'dais', 'folio', 'thrum', 'fireside', 'cocoon', 'finch', 'current')
-SPOTLIGHT_LATER = ('fathom', 'glint')
+def _shelf(a):
+    return Shelf(a['repo'], a['name'], a.get('kind', 'App'), a.get('pitch', ''), bool(a.get('later')))
+
+
+def _read(path):
+    try:
+        with open(path, encoding='utf-8') as handle:
+            raw = json.load(handle)
+        return Data(raw) if raw.get('version') == 1 else None
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+
+
+def refresh():
+    """Fetches the website's list (in a worker thread) and the pictures of apps
+    Grove doesn't ship with. Problems are ignored: the saved or built-in list
+    is used instead."""
+    try:
+        request = urllib.request.Request(URL, headers={'User-Agent': f'grove/{__version__}'})
+        with urllib.request.urlopen(request, timeout=10) as response:
+            body = response.read()
+        raw = json.loads(body)
+        if raw.get('version') != 1:
+            return
+        Data(raw)  # check it reads before keeping it
+        os.makedirs(CACHE_DIR, exist_ok=True)
+        with open(SAVED + '.new', 'wb') as handle:
+            handle.write(body)
+        os.replace(SAVED + '.new', SAVED)
+    except Exception:
+        return
+    for s in current().all.values():
+        if s.picture is None:
+            fetch_cached(f'{SITE}/grove/pictures/{s.repo}.jpg', f'shelf-{s.repo}.jpg')
+
+
+def current():
+    """The newest list Grove has: the website's (as last saved), else the built-in one."""
+    return _read(SAVED) or _read(BUNDLED)

@@ -1,5 +1,5 @@
 """The Discover page: a rotating Spotlight banner, big picture cards for the apps
-for every computer (grouped as in shelf.py), then a compact grid of the Linux
+for every computer (grouped as in the shared shelf list, shelf.py), then a compact grid of the Linux
 desktop apps. Apps that are not out yet show as "Coming later"."""
 from gi.repository import Adw, Gdk, GdkPixbuf, GLib, Gtk
 
@@ -295,13 +295,14 @@ class DiscoverPage(Gtk.ScrolledWindow):
             child = nxt
         by_repo = {e.info.repo: e for e in entries}
 
-        slides = [(shelf.ALL[r], by_repo[r]) for r in shelf.SPOTLIGHT if r in by_repo]
-        slides += [(shelf.ALL[r], None) for r in shelf.SPOTLIGHT_LATER if r not in by_repo]
+        data = shelf.current()
+        slides = [(data.all[r], by_repo[r]) for r in data.spotlight if r in by_repo]
+        slides += [(data.all[r], None) for r in data.spotlight_later if r not in by_repo]
         if slides:
             self.spotlight = Spotlight(self.window, slides)
             self.body.append(self.spotlight)
 
-        for title, items in shelf.GROUPS:
+        for title, items in data.groups:
             shown = [(i, by_repo.get(i.repo)) for i in items if i.repo in by_repo or i.later]
             if not shown:
                 continue
@@ -311,7 +312,7 @@ class DiscoverPage(Gtk.ScrolledWindow):
                 flow.append(BigCard(self.window, item, entry))
             self.body.append(flow)
 
-        linux = [e for e in entries if e.info.repo not in shelf.ALL]
+        linux = [e for e in entries if e.info.repo not in data.all]
         if linux:
             self.body.append(_section('For your Linux desktop'))
             flow = _flow(2, 6)
