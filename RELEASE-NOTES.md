@@ -1,3 +1,19 @@
+# Grove 1.4.4
+
+Grove gets an Appearance page, and shares one theme with the other webhookstudios apps.
+
+- **Appearance page:** set the theme for all your apps in one place. It lists every app that uses the shared theme, with a switch each, and the installed apps that haven't updated yet.
+- **Apply to all apps:** the theme picker has a new switch, on by default. Pick a theme in any webhookstudios app and every app that follows it changes too, even ones that are already open. Turn it off and Grove keeps its own look.
+- **Themes fold away:** the themes sit under a header that shows the one you're using, like **Themes · Ember**, and stay closed until you open it.
+- **Dark-only and light-only themes** now say so ("Ember is a dark theme") instead of showing System, Light and Dark buttons.
+- Updating doesn't change your look: if Grove had a theme of its own, it keeps it. An app you open for the first time starts in the theme you already picked.
+
+Install:
+
+```bash
+sudo apt install ./grove_1.4.4_all.deb
+```
+
 # Grove 1.4.3
 
 - The Discover page now follows a shared list on the webhookstudios website. New apps and apps that stop being "Coming later" show up in the right group without a new version of Grove.
