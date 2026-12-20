@@ -32,7 +32,8 @@ class GroveWindow(Adw.ApplicationWindow):
         self.filters = Gtk.Box(css_classes=['linked'])
         first = None
         self.filter_buttons = {}
-        for key, label in (('all', 'Discover'), ('installed', 'Installed'), ('updates', 'Updates')):
+        for key, label in (('all', 'Discover'), ('installed', 'Installed'), ('updates', 'Updates'),
+                           ('appearance', 'Appearance')):
             button = Gtk.ToggleButton(label=label, group=first, active=key == 'all')
             first = first or button
             button.connect('toggled', self._on_filter, key)
@@ -51,8 +52,8 @@ class GroveWindow(Adw.ApplicationWindow):
                                           menu_model=menu, primary=True)
         header.pack_end(self.menu_button)
         app = kwargs.get('application')
+        from .sedge import picker
         if app is not None and getattr(app, 'theme_store', None) is not None:
-            from .sedge import picker
             picker.add_to_menu(self.menu_button, app.theme_store)
         for name, callback in (('setup', self.show_setup), ('about', self._on_about)):
             action = Gio.SimpleAction.new(name, None)
@@ -117,6 +118,13 @@ class GroveWindow(Adw.ApplicationWindow):
 
         self.nothing = Adw.StatusPage(icon_name='system-search-symbolic', title='Nothing here')
         self.stack.add_named(self.nothing, 'nothing')
+
+        # Appearance: one theme for every Sedge app, and which apps follow it.
+        self.appearance = None
+        if app is not None and isinstance(getattr(app, 'theme_store', None), picker.SharedStore):
+            from .appearance import AppearancePage
+            self.appearance = AppearancePage(self, app.theme_store)
+            self.stack.add_named(self.appearance, 'appearance')
 
         self.reload()
 
@@ -194,7 +202,15 @@ class GroveWindow(Adw.ApplicationWindow):
     def _discovering(self):
         return self.mode == 'all' and not self.search.get_text().strip()
 
+    def show_appearance(self):
+        if self.appearance is not None:
+            self.filter_buttons['appearance'].set_active(True)
+
     def _show_page(self):
+        if self.mode == 'appearance' and self.appearance is not None:
+            self.appearance.refresh()
+            self.stack.set_visible_child_name('appearance')
+            return
         if not self.entries:
             return
         if self._discovering():

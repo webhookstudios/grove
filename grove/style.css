@@ -45,3 +45,7 @@ button.grove-arrow-big.near:hover { opacity: 1; }
    at some display scales; give the small and display labels a little headroom. */
 row.property .title, row.property .subtitle, .caption, .grove-name, .grove-section, .grove-spot-name,
 .title-1, .title-2, .title-3, .title-4, .heading { padding-top: 2px; }
+
+/* Appearance: "Follows" / "Own theme" / "Not updated" tags beside each app. */
+.sedge-tag { padding: 1px 8px; border-radius: 999px; background: alpha(currentColor, 0.08); font-weight: bold; opacity: 0.8; }
+.sedge-tag.sedge-tag-on { background: alpha(var(--accent-bg-color), 0.2); color: var(--accent-color); opacity: 1; }
