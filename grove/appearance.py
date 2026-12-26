@@ -60,7 +60,7 @@ class AppearancePage(Gtk.ScrolledWindow):
             self._add(row)
         # Installed apps that haven't joined yet: an older version without the shared theme.
         for e in sorted(self.window.entries, key=lambda e: e.title.lower()):
-            if e.is_installed() and e.title.lower() not in names and e.title != 'Grove':
+            if e.is_installed and e.title.lower() not in names and e.title != 'Grove':
                 row = Adw.ActionRow(title=e.title, subtitle='Update to join')
                 self._icon(row, e)
                 row.add_suffix(Gtk.Label(label='Not updated', valign=Gtk.Align.CENTER, css_classes=['caption', 'sedge-tag']))

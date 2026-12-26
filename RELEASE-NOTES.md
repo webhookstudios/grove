@@ -1,3 +1,16 @@
+# Grove 1.4.5
+
+- **Real pictures on the cards:** Bramble, Glint, Thrum, Rustle and Weave now show the app itself in Discover and the Spotlight, in place of a drawing. Sheaf's card has a picture now as well.
+- **Glint has its current icon.**
+- **Appearance page:** it lists the installed apps that still need an update to share the theme. Before, an error kept them off the list.
+- **Newer built-in list:** the app list Grove falls back on when it can't reach the website now has every app that is out, Bramble included.
+
+Install:
+
+```bash
+sudo apt install ./grove_1.4.5_all.deb
+```
+
 # Grove 1.4.4
 
 Grove gets an Appearance page, and shares one theme with the other webhookstudios apps.
@@ -56,7 +69,7 @@ A new Discover page, so the apps for every computer are easy to find.
 
 - **Spotlight:** a banner at the top turns through the newest apps, such as Quill, Plot, Dais, Folio and Thrum, with Install or Open right there. It pauses while your pointer is on it.
 - **Picture cards:** the apps for Windows, Mac and Linux are grouped into For work and school, For making things and For every day, each with a preview of the app.
-- **Coming later:** apps still being made, like Fathom, Glint, Bramble and Rustle, show as Coming later and turn into normal cards by themselves once they are out.
+- **Coming later:** apps still being made, like Glint, Bramble and Rustle, show as Coming later and turn into normal cards by themselves once they are out.
 - **For your Linux desktop:** the GNOME apps and extensions sit in a compact grid underneath, each showing whether it is installed or has an update.
 - The All tab is now called Discover. Installed, Updates and search still show the full list, where you can also uninstall.
 
