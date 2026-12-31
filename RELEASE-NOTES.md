@@ -1,3 +1,13 @@
+# Grove 1.4.6
+
+- **New app icons:** Fireside and Glint show their new icons.
+
+Install:
+
+```bash
+sudo apt install ./grove_1.4.6_all.deb
+```
+
 # Grove 1.4.5
 
 - **Real pictures on the cards:** Bramble, Glint, Thrum, Rustle and Weave now show the app itself in Discover and the Spotlight, in place of a drawing. Sheaf's card has a picture now as well.
